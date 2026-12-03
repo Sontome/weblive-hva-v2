@@ -26,6 +26,7 @@ export type Database = {
           role_type: Database["public"]["Enums"]["checkin_role"]
           status: Database["public"]["Enums"]["checkin_status"]
         }
+        ComputedFields: never
         Insert: {
           checkin_time?: string
           checkout_time?: string | null
@@ -74,6 +75,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -103,6 +105,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -145,6 +148,7 @@ export type Database = {
           segment_order: number
           trip: string
         }
+        ComputedFields: never
         Insert: {
           arrival_airport: string
           created_at?: string
@@ -194,6 +198,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           airline: string
           created_at?: string
@@ -318,6 +323,7 @@ export type Database = {
           yp_threshold_4: number
           yp_threshold_5: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_mode: string
@@ -505,6 +511,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -526,6 +533,7 @@ export type Database = {
           id: string
           resource_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_group_id: string
@@ -565,6 +573,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -596,6 +605,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -637,6 +647,7 @@ export type Database = {
           origin_code: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           airline_code?: string
           created_at?: string
@@ -670,6 +681,7 @@ export type Database = {
           resource_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -725,6 +737,7 @@ export type Database = {
           start_date: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -767,6 +780,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           action?: string
           airline?: string | null
@@ -822,6 +836,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -841,7 +856,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      auto_checkout_all: { Args: never; Returns: number }
+      auto_checkout_all: { Args: Record<PropertyKey, never>; Returns: number }
       cancel_support_request: {
         Args: { p_request_id: string }
         Returns: undefined
@@ -866,7 +881,7 @@ export type Database = {
           }
       checkout_resource: { Args: { p_checkin_id: string }; Returns: undefined }
       dashboard_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_count: number
           available_count: number
@@ -877,9 +892,12 @@ export type Database = {
           total_resources: number
         }[]
       }
-      expire_support_requests: { Args: never; Returns: number }
+      expire_support_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_dashboard_filter_options: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           airlines: string[]
           employees: string[]
