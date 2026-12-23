@@ -10,6 +10,11 @@ export interface FlightSearchRequest {
   sochieu: string;
 }
 
+export interface VJFlightSearchRequest extends FlightSearchRequest {
+  /** false = also return ECO0 fares (no checked baggage) */
+  bagadd: boolean;
+}
+
 export interface VNAFlightSearchRequest extends FlightSearchRequest {
   activedVia: string;
   activedIDT: string;
