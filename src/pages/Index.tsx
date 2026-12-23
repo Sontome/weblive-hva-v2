@@ -41,6 +41,7 @@ import {
 import type { AirlineStatus, SnapshotSummary } from '@/lib/searchCache/types';
 import VnaMultiCityResults from '@/components/VnaMultiCityResults';
 import { searchVnaMultiCity, type MultiCitySearchData } from '@/services/vnaMultiCityService';
+import { hasEco0 } from '@/lib/vjFare';
 import type { VnaRtPricingConfig } from '@/lib/vnaPricing';
 
 interface FlightSearchData {
@@ -410,7 +411,7 @@ const Index = () => {
             statusVJ: captured.statusVJ,
             statusSUN: captured.statusSUN,
             cheapestVN: extractCheapest(captured.vna, ['giá_vé', 'giá_vé_gốc']),
-            cheapestVJ: extractCheapest(captured.vj, ['giá_vé', 'giá_vé_gốc']),
+            cheapestVJ: extractCheapest(captured.vj.filter((flight) => !hasEco0(flight)), ['giá_vé', 'giá_vé_gốc']),
             cheapestSUN: extractCheapest(captured.sun, ['giá_vé', 'giá_vé_gốc', 'tổng_giá', 'giá']),
           });
         }
