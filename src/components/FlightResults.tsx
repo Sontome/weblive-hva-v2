@@ -19,6 +19,7 @@ import type { HoldTicketSegmentInput } from '@/types/heldTicket';
 import { useTicketRulesDataset } from '@/hooks/useTicketRules';
 import { applyTicketRules, formatNotesLine } from '@/services/ticketRuleEngine';
 import type { RuleSegmentInput } from '@/types/ticketRules';
+import { getVjBaggageText, hasEco0, placeEco0Last, VJ_ECO0, VJ_ECO0_LABEL } from '@/lib/vjFare';
 import { connectionWait, type VnaSegment, type VnaItineraryV5 } from '@/lib/vnaItinerary';
 
 const toIsoDate = (s?: string): string => {
@@ -532,6 +533,8 @@ const FlightResults: React.FC<FlightResultsProps> = ({
     }
     // For VietJet, keep existing logic
     switch (loaiVe) {
+      case VJ_ECO0:
+        return VJ_ECO0_LABEL;
       case 'ECO':
         return 'ECO';
       case 'L':
@@ -721,7 +724,7 @@ const FlightResults: React.FC<FlightResultsProps> = ({
 
     
     } else if (isVJ) {
-      lines.push(`Vietjet 7kg xách tay, 20kg ký gửi, giá vé = ${formatPriceForCopy(finalPrice)}w`);
+      lines.push(`Vietjet 7kg xách tay, ${getVjBaggageText(result)}, giá vé = ${formatPriceForCopy(finalPrice)}w`);
     } else if (hang === 'YP') {
       lines.push(`${getPremiaBaggageLabel(baggageType)}, giá vé = ${formatPriceForCopy(finalPrice)}w`);
     } else {
@@ -783,6 +786,7 @@ const FlightResults: React.FC<FlightResultsProps> = ({
 
     const isVNA = outbound.hãng === 'VNA';
     const isVJ = outbound.hãng === 'VJ';
+    const isEco0 = isVJ && hasEco0(result);
     const isOtherAirline = outbound.hãng !== 'VNA' && outbound.hãng !== 'VJ';
     const freebag = (result as any).freebag as { 'chiều_đi'?: boolean; 'chiều_về'?: boolean } | undefined;
     const vjFreeOut = isVJ && outbound.loại_vé === 'ECO' && !!freebag?.['chiều_đi'];
@@ -828,7 +832,7 @@ const FlightResults: React.FC<FlightResultsProps> = ({
       <div
         key={index}
         className={`
-          relative bg-white rounded-lg shadow-md overflow-hidden border
+          relative ${isEco0 ? 'bg-gray-200' : 'bg-white'} rounded-lg shadow-md overflow-hidden border
           ${isTopBanner ? 'h-full flex flex-col' : 'mb-2'}
           ${isOtherAirline ? 'border-2 border-yellow-500 shadow-yellow-200' : 'border-gray-200'}
         `}
@@ -988,7 +992,7 @@ const FlightResults: React.FC<FlightResultsProps> = ({
                   {inbound && (
                     <div>Chiều về: {renderFlightPath(inbound)}</div>
                   )}
-                  <div>Loại vé: {outbound.loại_vé}</div>
+                  <div>Loại vé: {isEco0 ? ticketClassSummary : outbound.loại_vé}</div>
                   <div>Giá vé: {formatPriceForDisplay(finalPrice)} KRW</div>
                 </div>
               </div>
@@ -1119,7 +1123,7 @@ const FlightResults: React.FC<FlightResultsProps> = ({
     
     // VietJet is not affected by flight type filter - always show all
     if (selectedAirline === 'VNA') return [];
-    if (selectedAirline === 'all' || selectedAirline === 'VJ') return vjetResults;
+    if (selectedAirline === 'all' || selectedAirline === 'VJ') return placeEco0Last(vjetResults);
     return [];
   };
 
@@ -1484,6 +1488,7 @@ const FlightResults: React.FC<FlightResultsProps> = ({
               departureAirport={(selectedFlight['chiều đi'] as FlightLeg)?.nơi_đi || (selectedFlight['chiều_đi'] as VNAFlightLeg)?.nơi_đi || ''}
               maxSeats={parseInt(selectedFlight['thông_tin_chung'].số_ghế_còn)}
               onBookingSuccess={onVJBookingSuccess}
+              bagAdd={!hasEco0(selectedFlight)}
               heldAirline="VJ"
               heldSegments={buildVJHeldSegments(selectedFlight)}
             />
@@ -1677,6 +1682,7 @@ const FlightResults: React.FC<FlightResultsProps> = ({
             departureAirport={(selectedFlight['chiều đi'] as FlightLeg)?.nơi_đi || (selectedFlight['chiều_đi'] as VNAFlightLeg)?.nơi_đi || ''}
             maxSeats={parseInt(selectedFlight['thông_tin_chung'].số_ghế_còn)}
             onBookingSuccess={onVJBookingSuccess}
+            bagAdd={!hasEco0(selectedFlight)}
             heldAirline="VJ"
             heldSegments={buildVJHeldSegments(selectedFlight)}
           />
