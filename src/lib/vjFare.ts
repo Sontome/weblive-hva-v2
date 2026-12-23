@@ -1,6 +1,7 @@
 /** Vietjet Eco fare without checked baggage, as returned by /vj/check-ve-v3. */
 export const VJ_ECO0 = 'ECO0';
 export const VJ_ECO0_LABEL = 'ECO (không hành lý)';
+export const VJ_NO_BAGGAGE_TEXT = 'không có hành lý ký gửi';
 
 const getLeg = (trip: any, direction: 'đi' | 'về') => trip?.[`chiều_${direction}`] ?? trip?.[`chiều ${direction}`];
 
@@ -20,8 +21,8 @@ export const getVjBaggageText = (trip: any): string => {
   if (!hasEco0(trip)) return '20kg ký gửi';
   const inbound = getLeg(trip, 'về');
   const outboundEco0 = isEco0Leg(getLeg(trip, 'đi'));
-  if (!inbound || (outboundEco0 && isEco0Leg(inbound))) return 'không có hành lý ký gửi';
+  if (!inbound || (outboundEco0 && isEco0Leg(inbound))) return VJ_NO_BAGGAGE_TEXT;
   return outboundEco0
-    ? 'chiều đi không có hành lý ký gửi, chiều về 20kg ký gửi'
-    : 'chiều đi 20kg ký gửi, chiều về không có hành lý ký gửi';
+    ? `chiều đi ${VJ_NO_BAGGAGE_TEXT}, chiều về 20kg ký gửi`
+    : `chiều đi 20kg ký gửi, chiều về ${VJ_NO_BAGGAGE_TEXT}`;
 };

@@ -19,7 +19,7 @@ import type { HoldTicketSegmentInput } from '@/types/heldTicket';
 import { useTicketRulesDataset } from '@/hooks/useTicketRules';
 import { applyTicketRules, formatNotesLine } from '@/services/ticketRuleEngine';
 import type { RuleSegmentInput } from '@/types/ticketRules';
-import { getVjBaggageText, hasEco0, placeEco0Last, VJ_ECO0, VJ_ECO0_LABEL } from '@/lib/vjFare';
+import { getVjBaggageText, hasEco0, placeEco0Last, VJ_ECO0, VJ_ECO0_LABEL, VJ_NO_BAGGAGE_TEXT } from '@/lib/vjFare';
 import { connectionWait, type VnaSegment, type VnaItineraryV5 } from '@/lib/vnaItinerary';
 
 const toIsoDate = (s?: string): string => {
@@ -1015,7 +1015,14 @@ const FlightResults: React.FC<FlightResultsProps> = ({
                 </button>
               </div>
               <div className={`bg-gray-50 p-2 rounded font-sans font-medium whitespace-pre-line min-h-[60px] text-xl ${getCopyTextColor()}`}>
-                {copyTemplate}
+                {isEco0
+                  ? copyTemplate.split(VJ_NO_BAGGAGE_TEXT).map((part, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && <span className="text-red-600 font-bold">{VJ_NO_BAGGAGE_TEXT}</span>}
+                        {part}
+                      </React.Fragment>
+                    ))
+                  : copyTemplate}
                 {ruleNoteLine && (
                   <div className="text-red-600 font-bold text-base mt-1">{ruleNoteLine}</div>
                 )}
