@@ -29,6 +29,8 @@ interface BookingModalProps {
   bookingKeyReturn?: string;
   tripType: 'OW' | 'RT';
   departureAirport: string;
+  /** false when the selected ticket has an ECO0 leg (no checked baggage) */
+  bagAdd: boolean;
   maxSeats: number;
   onBookingSuccess?: (pnr: string) => void;
   heldAirline?: Airline;
@@ -42,6 +44,7 @@ export const BookingModal = ({
   bookingKeyReturn,
   tripType,
   departureAirport,
+  bagAdd,
   maxSeats,
   onBookingSuccess,
   heldAirline = 'VJ',
@@ -250,6 +253,7 @@ export const BookingModal = ({
         bookingkeychieuve: tripType === 'RT' ? (bookingKeyReturn || '') : '',
         sochieu: tripType,
         sanbaydi: departureAirport,
+        bagadd: bagAdd,
         ...(phone ? { phonekakao: phone } : {}),
         ...(emailKakao.trim() ? { emailkakao: emailKakao.trim() } : {})
       };
