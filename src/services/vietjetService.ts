@@ -1,15 +1,16 @@
 
-import { FlightSearchRequest, FlightSearchData } from '../types/flight';
+import { VJFlightSearchRequest, FlightSearchData } from '../types/flight';
 
 export const searchVietJetFlights = async (searchData: FlightSearchData, directFlightsOnly: boolean = true) => {
-  const requestData: FlightSearchRequest = {
+  const requestData: VJFlightSearchRequest = {
     dep0: searchData.departure,
     arr0: searchData.arrival,
     depdate0: searchData.departureDate,
     adt: searchData.adults.toString(),
     chd: searchData.children.toString(),
     inf: searchData.infants.toString(),
-    sochieu: searchData.tripType
+    sochieu: searchData.tripType,
+    bagadd: false
   };
 
   if (searchData.tripType === 'RT' && searchData.returnDate) {
@@ -17,7 +18,7 @@ export const searchVietJetFlights = async (searchData: FlightSearchData, directF
   }
 
   try {
-    const response = await fetch('https://apilive.hanvietair.com/vj/check-ve-v2', {
+    const response = await fetch('https://apilive.hanvietair.com/vj/check-ve-v3', {
       method: 'POST',
       headers: {
         'accept': 'application/json',
