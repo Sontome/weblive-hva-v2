@@ -28,6 +28,17 @@ const TYPE_LABEL: Record<number, string> = {
   0: "Ghi chú",
 };
 
+const MAX_PNRS = 50;
+
+// Tách chuỗi nhập thành danh sách PNR hợp lệ (6 ký tự), đã lọc trùng
+const parsePNRs = (pnrString: string): string[] => {
+  const pnrs = pnrString
+    .toUpperCase()
+    .split(/[\s\-;]+/)
+    .filter((pnr) => pnr.length === 6);
+  return [...new Set(pnrs)];
+};
+
 export const EmailTicketModal = ({ isOpen, onClose, onEmailSuccess }: EmailTicketModalProps) => {
   const [formData, setFormData] = useState({
     email: "",
@@ -76,13 +87,10 @@ export const EmailTicketModal = ({ isOpen, onClose, onEmailSuccess }: EmailTicke
       newValue = value.replace(/\D/g, "");
     }
     if (name === "pnrs") {
-      const pnrs = value
-        .toUpperCase()
-        .split(/[\s\-;]+/)
-        .filter((pnr) => pnr.trim().length === 6);
-  
-      if (pnrs.length > 20) {
-        toast.warning("Nhập quá 20 PNR!");
+      const pnrs = parsePNRs(value);
+
+      if (pnrs.length > MAX_PNRS) {
+        toast.warning(`Nhập quá ${MAX_PNRS} PNR!`);
       }
 
       // Auto-fetch when exactly 1 valid 6-char PNR
@@ -145,19 +153,11 @@ export const EmailTicketModal = ({ isOpen, onClose, onEmailSuccess }: EmailTicke
     onClose();
   };
 
-  const parsePNRs = (pnrString: string): string[] => {
-    return pnrString
-      .toUpperCase()
-      .split(/[\s\-;]+/)
-      .map((pnr) => pnr.trim())
-      .filter((pnr) => pnr.length === 6);
-  };
-
   const performSubmit = async (emailToUse: string) => {
     const pnrs = parsePNRs(formData.pnrs);
   
-    if (pnrs.length > 20) {
-      toast.error("Tối đa chỉ được nhập 20 mã PNR.");
+    if (pnrs.length > MAX_PNRS) {
+      toast.error(`Tối đa chỉ được nhập ${MAX_PNRS} mã PNR.`);
       return;
     }
   
@@ -174,7 +174,7 @@ export const EmailTicketModal = ({ isOpen, onClose, onEmailSuccess }: EmailTicke
         body: JSON.stringify({
           phone: formData.sdt || "",
           name: formData.tenKhach,
-          pnr: formData.pnrs,
+          pnr: pnrs.join(" "),
           type: "ISSUED",
           row_sent: false,
           email: emailToUse,
@@ -328,7 +328,7 @@ export const EmailTicketModal = ({ isOpen, onClose, onEmailSuccess }: EmailTicke
                   <PNRCheckModule pnrInput={formData.pnrs} type={formData.type} />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Nhập một hoặc nhiều mã PNR (6 ký tự mỗi mã), phân tách bằng dấu cách, - hoặc ;
+                  Nhập một hoặc nhiều mã PNR (6 ký tự mỗi mã), phân tách bằng dấu cách, - hoặc ;. Tối đa {MAX_PNRS} mã, mã trùng sẽ tự động được lọc.
                 </p>
               </div>
               <div className="space-y-2">
